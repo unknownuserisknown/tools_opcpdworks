@@ -5,7 +5,7 @@ This is a fork of the [Standard Ebooks toolset](https://github.com/standardebook
 ## What changed from upstream
 
 - `se/branding.py` holds every publisher name and URL the tools write or check: the imprint name, `https://opc.org/`, ebook identifiers of the form `https://opc.org/ebooks/<author>/<title>`, and the GitHub account for ebook repositories. Change the imprint there.
-- The templates in `se/data/templates` (imprint, colophon, uncopyright, `content.opf`, cover and titlepage SVG titles) name The Orthodox Presbyterian Church, and `logo.svg`, `logo.png`, and `logo-2x.png` are the OPC banner logo, redrawn in black on transparent so the build can invert it for night mode.
+- The templates in `se/data/templates` (imprint, colophon, uncopyright, `content.opf`, cover and titlepage SVG titles) name The Orthodox Presbyterian Church, and `logo.svg`, `logo.png`, and `logo-2x.png` are the full-color OPC banner logo, flattened into plain paths so the build can outline it for night mode.
 - `se lint` expects the OPC templates and canonical `https://opc.org/ebooks/…` links.
 - The package is named `opc-ebooks` and installs both `se` and `opc-se` commands.
 - `scripts/rebrand-ebook.py DIRECTORY` moves an ebook made with the upstream tools onto this branding.

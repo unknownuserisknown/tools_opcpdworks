@@ -59,6 +59,7 @@ def rebrand(root: Path) -> None:
 	if colophon_path.exists():
 		col = colophon_path.read_text(encoding="utf-8")
 		col = col.replace('alt="The Standard Ebooks logo."', f'alt="{b.PUBLISHER_NAME} logo."')
+		col = regex.sub(r'(<img[^>]*src="\.\./images/logo\.svg"[^>]*?) epub:type="[^"]*publisher-logo[^"]*"', r'\1 epub:type="z3998:publisher-logo"', col)
 		col = col.replace('<a href="https://standardebooks.org/">Standard Ebooks</a>', f'<a href="{b.PUBLISHER_URL}">{b.PUBLISHER_NAME}</a>')
 		col = regex.sub(r'<a href="https://standardebooks\.org/ebooks/([^"]+)">standardebooks\.org/ebooks/[^<]+</a>', lambda m: f'<a href="{b.EBOOKS_URL}{m.group(1)}">{b.EBOOKS_URL.replace("https://", "")}{m.group(1)}</a>', col)
 		closing = regex.search(r"\t\t\t<p>[^<]*welcomes reports.*?</p>\n", template("colophon.xhtml").read_text(encoding="utf-8"), flags=regex.DOTALL)
