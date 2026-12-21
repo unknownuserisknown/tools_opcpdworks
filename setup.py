@@ -40,13 +40,12 @@ def _get_version() -> str:
 
 setup(
 	version=_get_version(),
-	name="standardebooks",
-	description="The toolset used to produce Standard Ebooks epub ebooks.",
+	name="opc-ebooks",
+	description="The toolset used to produce Orthodox Presbyterian Church epub ebooks, adapted from the Standard Ebooks toolset.",
 	long_description=_get_file_contents(Path(__file__).resolve().parent / "README.md"),
 	long_description_content_type="text/markdown",
-	url="https://standardebooks.org/",
-	author="Standard Ebooks",
-	author_email="admin@standardebooks.org",
+	url="https://github.com/unknownuserisknown/tools_opcpdworks",
+	author="The Orthodox Presbyterian Church, adapted from Standard Ebooks",
 	classifiers=[
 		"Development Status :: 5 - Production/Stable",
 		"Intended Audience :: Developers",
@@ -60,13 +59,13 @@ setup(
 	entry_points={
 		"console_scripts": [
 			"se = se.main:main",
+			"opc-se = se.main:main",
 		],
 	},
 	project_urls={
-		"source": "https://standardebooks.org/tools",
-		"changelog": "https://github.com/standardebooks/tools/blob/master/CHANGELOG.md",
-		"issues": "https://github.com/standardebooks/tools/issues",
-		"funding": "https://standardebooks.org/donate"
+		"source": "https://github.com/unknownuserisknown/tools_opcpdworks",
+		"upstream": "https://github.com/standardebooks/tools",
+		"issues": "https://github.com/unknownuserisknown/tools_opcpdworks/issues"
 	},
 
 	############################################################

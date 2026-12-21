@@ -30,6 +30,7 @@ from natsort import natsorted, ns
 from lxml import etree
 
 import se
+import se.branding
 import se.easy_xml
 import se.formatting
 import se.images
@@ -249,7 +250,7 @@ METADATA
 "m-051", "Missing expected element in metadata."
 "m-052", "[xml]<dc:title>[/] element contains numbers, but no [xml]<meta property=\"dcterms:alternative\" refines="#title"> element in metadata."
 "m-053", "[xml]<meta property=\"schema:genre\">[/] elements not in alphabetical order."
-"m-054", "Non-canonical Standard Ebooks URL. Expected: [url]https://standardebooks.org/ebooks/<AUTHOR>/<TITLE>\\[/<CONTRIBUTOR> ...][/]. [hint]Hint: No trailing slash.[/hint]"
+"m-054", "Non-canonical publisher URL. Expected: [url]https://opc.org/ebooks/<AUTHOR>/<TITLE>\\[/<CONTRIBUTOR> ...][/]. [hint]Hint: No trailing slash.[/hint]"
 "m-055", "[xml]<meta property=\"schema:abstract\">[/] element doesn’t end with a period."
 "m-056", "Author name present in [xml]<dc:description>[/] element, but the first instance of their name isn’t linked to their S.E. author page."
 "m-057", "Illegal [attr]@xml:lang[/] attribute in [xml]<dc:description>[/] element. [hint]Hint: [attr]@xml:lang[/] should be [attr]@lang[/].[/hint]"
@@ -931,14 +932,14 @@ def _lint_metadata_checks(self: 'SeEpub') -> list[LintMessage]:
 
 			# We ignore `<i>` elements that contain the author name, because sometimes the author name might be in the book title. See _The Education of Henry Adams_.
 			# Use `\\b` in the regex to avoid matching words like `Dickensian`.
-			nodes = metadata_dom_with_parsed_long_description.xpath(f"/package/metadata/dc:description/p[.//text()[re:test(., '\\b{regex.escape(author_last_name)}\\b', 'i') and not(./ancestor-or-self::i or ./ancestor-or-self::a) and not((./ancestor-or-self::p/preceding-sibling::p//a|./preceding-sibling::a)[re:test(@href, '^https://standardebooks\\.org/.+') and re:test(., '\\b{regex.escape(author_last_name)}\\b', 'i')])]]")
+			nodes = metadata_dom_with_parsed_long_description.xpath(f"/package/metadata/dc:description/p[.//text()[re:test(., '\\b{regex.escape(author_last_name)}\\b', 'i') and not(./ancestor-or-self::i or ./ancestor-or-self::a) and not((./ancestor-or-self::p/preceding-sibling::p//a|./preceding-sibling::a)[re:test(@href, '^{se.branding.EBOOKS_URL_REGEX}.+') and re:test(., '\\b{regex.escape(author_last_name)}\\b', 'i')])]]")
 			if nodes:
 				messages.append(LintMessage("m-056", "Author name present in [xml]<dc:description>[/] element, but the first instance of their name isn’t linked to their S.E. author page.", se.MESSAGE_TYPE_ERROR, self.metadata_file_path, LintSubmessage.from_nodes(nodes)))
 
 		# Did we mention an SE book in the `<dc:description>`, but without italics?
 		# Only match if the title appears to contain an uppercase letter. This prevents matches on a non-title link like `<a href="...">short stories</a>`. Xpath 1.0 doesn't support Unicode character classes like `\p{Letter}` so we do an additional filtering step.
 		# Also don't match if preceded by `“` as that might refer to a short work that doesn't need italics (like `“The Vampire”`).
-		nodes = metadata_dom_with_parsed_long_description.xpath("/package/metadata/dc:description//a[re:test(@href, '^https://standardebooks\\.org/ebooks/[^/]+/[^/]+') and not(parent::i) and not(.//i) and not(preceding-sibling::node()[re:test(., '“$')])]")
+		nodes = metadata_dom_with_parsed_long_description.xpath(f"/package/metadata/dc:description//a[re:test(@href, '^{se.branding.EBOOKS_URL_REGEX}[^/]+/[^/]+') and not(parent::i) and not(.//i) and not(preceding-sibling::node()[re:test(., '“$')])]")
 		filtered_nodes: list[EasyXmlElement] = []
 		for node in nodes:
 			if regex.search(r"[\p{Uppercase_Letter}]", node.inner_text()):
@@ -947,7 +948,7 @@ def _lint_metadata_checks(self: 'SeEpub') -> list[LintMessage]:
 		if filtered_nodes:
 			messages.append(LintMessage("m-064", "S.E. ebook linked in [xml]<dc:description>[/] but not italicized.", se.MESSAGE_TYPE_ERROR, self.metadata_file_path, LintSubmessage.from_nodes(filtered_nodes)))
 
-		nodes = metadata_dom_with_parsed_long_description.xpath("/package/metadata/dc:description//a[not(re:test(@href, '^https?://standardebooks\\.org'))]")
+		nodes = metadata_dom_with_parsed_long_description.xpath(f"/package/metadata/dc:description//a[not(re:test(@href, '^{se.branding.PUBLISHER_URL_REGEX}'))]")
 		if nodes:
 			messages.append(LintMessage("m-067", "Non-S.E. link in [xml]<dc:description>[/].", se.MESSAGE_TYPE_ERROR, self.metadata_file_path, LintSubmessage.from_nodes(nodes)))
 
@@ -1436,11 +1437,11 @@ def _get_malformed_urls(dom: EasyXmlTree, filename: Path) -> list[LintMessage]:
 
 	# Note that SE URLs must have a trailing slash if referring to the homepage (i.e., `https://standardebook.org/`), but must *not* have a trailing slash otherwise.
 	# SE URLs *may* have an anchor (`#`) as we may be referring to a single URL pointing to multiple page scans in the colophon (i.e., `https://standardebooks.org/ebooks/<AUTHOR>/<TITLE>#page-scans`).
-	search_regex = r"https?://(.+\.)?standardebooks\.org/"
-	expected_regex = r"https://standardebooks\.org(/|(/[a-z0-9\-_]+)+)($|[#\"<])"
+	search_regex = se.branding.CANONICAL_URL_SEARCH_REGEX
+	expected_regex = se.branding.CANONICAL_URL_EXPECTED_REGEX
 	nodes = dom.xpath(f"/package/metadata/*[( (re:test(., '{search_regex}') and not(re:test(., '{expected_regex}'))) or (re:test(@href, '{search_regex}') and not(re:test(@href, '{expected_regex}'))) )] | /html/body//a[re:test(@href, '{search_regex}') and not(re:test(@href, '{expected_regex}'))]")
 	if nodes:
-		messages.append(LintMessage("m-054", "Non-canonical Standard Ebooks URL. Expected: [url]https://standardebooks.org/ebooks/<AUTHOR>/<TITLE>\\[/<CONTRIBUTOR> ...][/]. [hint]Hint: No trailing slash.[/hint]", se.MESSAGE_TYPE_ERROR, filename, LintSubmessage.from_nodes(nodes)))
+		messages.append(LintMessage("m-054", "Non-canonical publisher URL. Expected: [url]https://opc.org/ebooks/<AUTHOR>/<TITLE>\\[/<CONTRIBUTOR> ...][/]. [hint]Hint: No trailing slash.[/hint]", se.MESSAGE_TYPE_ERROR, filename, LintSubmessage.from_nodes(nodes)))
 
 	search_regex = r"^https?://(.+\.)?gutenberg\.ca/"
 	expected_regex = r"^https://gutenberg\.ca/.+\.html$"
@@ -2051,7 +2052,7 @@ def _lint_special_file_checks(self: 'SeEpub', source_file: SourceFile, dom: Easy
 		# We can have:
 		# 1. The identifier at the final ebook link, which must have a `@href` that exactly matches the identifier *and* text that matches the identifier.
 		# 2. The identifier in a page scans link in the case of multiple page scans, in which case the identifier must match but an anchor is allowed after the identifier.
-		nodes = dom.xpath(f"/html/body//a[re:test(@href, '^https?://standardebooks.org/ebooks/') and (not(re:test(@href, '^https://{identifier}(#.+)?$')) or (not(contains(@href, '#')) and text()!='{identifier}'))]")
+		nodes = dom.xpath(f"/html/body//a[re:test(@href, '^{se.branding.EBOOKS_URL_REGEX}') and (not(re:test(@href, '^https://{identifier}(#.+)?$')) or (not(contains(@href, '#')) and text()!='{identifier}'))]")
 		if nodes:
 			messages.append(LintMessage("m-035", "Unexpected S.E. identifier in colophon.", se.MESSAGE_TYPE_ERROR, filename, LintSubmessage.from_nodes(nodes)))
 
@@ -2137,7 +2138,7 @@ def _lint_special_file_checks(self: 'SeEpub', source_file: SourceFile, dom: Easy
 			messages.append(LintMessage("s-092", "Anonymous contributor with [val]z3998:*-name[/] semantic.", se.MESSAGE_TYPE_ERROR, filename, LintSubmessage.from_nodes(nodes)))
 
 		# Check for anonymous volunteers misrepresented in the colophon. Note that we only match SE producers and transcribers, because a cover art artist can also be anonymous but they're not volunteers.
-		nodes = dom.xpath("/html/body//b[re:test(., 'anonymous', 'i') and text() != 'An Anonymous Volunteer' and (preceding-sibling::a[@href='https://standardebooks.org'])]")
+		nodes = dom.xpath(f"/html/body//b[re:test(., 'anonymous', 'i') and text() != 'An Anonymous Volunteer' and (preceding-sibling::a[@href='{se.branding.PUBLISHER_URL}'])]")
 		if nodes:
 			messages.append(LintMessage("s-100", "Anonymous digital contributor value not exactly [text]An Anonymous Volunteer[/].", se.MESSAGE_TYPE_ERROR, filename, LintSubmessage.from_nodes(nodes)))
 

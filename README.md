@@ -1,3 +1,28 @@
+# The Orthodox Presbyterian Church ebook toolset
+
+This is a fork of the [Standard Ebooks toolset](https://github.com/standardebooks/tools), rebranded so that new ebooks carry the imprint of The Orthodox Presbyterian Church and point to [opc.org](https://opc.org/) instead of Standard Ebooks. It is distributed under the same GPL-3.0-or-later license as the original. Standard Ebooks’ style manual, typography rules, and lint checks are otherwise unchanged.
+
+## What changed from upstream
+
+- `se/branding.py` holds every publisher name and URL the tools write or check: the imprint name, `https://opc.org/`, ebook identifiers of the form `https://opc.org/ebooks/<author>/<title>`, and the GitHub account for ebook repositories. Change the imprint there.
+- The templates in `se/data/templates` (imprint, colophon, uncopyright, `content.opf`, cover and titlepage SVG titles) name The Orthodox Presbyterian Church, and `logo.svg`, `logo.png`, and `logo-2x.png` are the OPC banner logo, redrawn in black on transparent so the build can invert it for night mode.
+- `se lint` expects the OPC templates and canonical `https://opc.org/ebooks/…` links.
+- The package is named `opc-ebooks` and installs both `se` and `opc-se` commands.
+- `scripts/rebrand-ebook.py DIRECTORY` moves an ebook made with the upstream tools onto this branding.
+
+## Installing
+
+Python 3.14 is required, as upstream.
+
+```shell
+pipx install git+https://github.com/unknownuserisknown/tools_opcpdworks.git
+opc-se create-draft -a "Edwin H. Rian" -t "The Presbyterian Conflict"
+```
+
+The upstream test suite’s golden files still carry Standard Ebooks branding, so tests that compare generated templates will differ.
+
+---
+
 # About
 
 A collection of tools Standard Ebooks uses to produce its ebooks, including basic setup of ebooks, text processing, and build tools.

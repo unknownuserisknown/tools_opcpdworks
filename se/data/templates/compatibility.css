@@ -31,7 +31,7 @@ section[epub|type~="imprint"] h2{
 
 /* Epub2 compatibility CSS */
 img[epub|type~="z3998:publisher-logo"]{
-	width: 222px; /* This gets scaled up by 2px when adding the white outside path during the build process */
+	width: 112px; /* This gets scaled up by 2px when adding the white outside path during the build process */
 }
 
 /* Give PNGs a white background for night mode compatibility... */

@@ -20,6 +20,7 @@ from ftfy import fix_text
 from lxml import etree
 
 import se
+import se.branding
 import se.formatting
 import se.easy_xml
 from se.se_help_formatter import SeHelpFormatter
@@ -32,7 +33,7 @@ CONTRIBUTOR_BLOCK_TEMPLATE = """<dc:contributor id="CONTRIBUTOR_ID">CONTRIBUTOR_
 		<link href="CONTRIBUTOR_NACOAF_URI" refines="#CONTRIBUTOR_ID" rel="schema:sameAs"/>
 		<meta property="role" refines="#CONTRIBUTOR_ID" scheme="marc:relators">CONTRIBUTOR_MARC</meta>"""
 
-USER_AGENT = "Standard Ebooks toolset <https://standardebooks.org/tools>"
+USER_AGENT = f"{se.branding.PUBLISHER_NAME} ebook toolset <{se.branding.TOOLS_URL}>"
 XPATH_NAMESPACES = {"re": "http://exslt.org/regular-expressions"}
 
 console = se.init_console()
@@ -977,7 +978,7 @@ def create_draft(plain_output: bool) -> int:
 	parser.add_argument("-r", "--translator", dest="translator", nargs="+", help="A translator of the ebook.")
 	parser.add_argument("-t", "--title", dest="title", required=True, help="The title of the ebook.")
 	parser.add_argument("-v", "--verbose", action="store_true", help="Increase output verbosity.")
-	parser.add_argument("-w", "--white-label", action="store_true", help="Create a generic epub skeleton without Standard Ebooks branding.")
+	parser.add_argument("-w", "--white-label", action="store_true", help="Create a generic epub skeleton without publisher branding.")
 	args = parser.parse_args()
 
 	if args.email is None:

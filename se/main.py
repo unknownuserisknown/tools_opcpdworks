@@ -46,7 +46,7 @@ def main() -> None:
 		for command in commands:
 			commands_string = f"{commands_string}\n\n• [parameter]{command}[/]"
 
-		parser = argparse.ArgumentParser(description="The entry point for the Standard Ebooks toolset.", formatter_class=SeHelpFormatter)
+		parser = argparse.ArgumentParser(description="The entry point for the Orthodox Presbyterian Church ebook toolset.", formatter_class=SeHelpFormatter)
 		output_group = parser.add_mutually_exclusive_group()
 		output_group.add_argument("--color", dest="color_output", action="store_true", help="Print output in color, even when not connected to an interactive terminal, but not if the [parameter]NO_COLOR[/] environmental variable is set.")
 		output_group.add_argument("-p", "--plain", dest="plain_output", action="store_true", help="Print plain text output, without tables, colors, or other formatting. For tabular output but without colors, set the [parameter]NO_COLOR[/] environmental variable to a non-empty value instead of this option.")

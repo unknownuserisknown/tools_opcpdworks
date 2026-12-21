@@ -41,6 +41,7 @@ from lxml import etree
 import regex
 
 import se
+import se.branding
 import se.epub
 import se.formatting
 import se.images
@@ -406,7 +407,7 @@ def _add_compatibility_css_and_simplify(self: 'SeEpub', work_compatible_epub_dir
 
 	# Include compatibility CSS.
 	compatibility_css_filename = "compatibility.css"
-	if not self.metadata_dom.xpath("//dc:identifier[starts-with(., 'https://standardebooks.org')]"):
+	if not self.metadata_dom.xpath(f"//dc:identifier[starts-with(., '{se.branding.EBOOKS_URL}')]"):
 		compatibility_css_filename = "compatibility-white-label.css"
 
 	with open(work_compatible_epub_dir / "epub" / "css" / "core.css", "a", encoding="utf-8") as css_file:
@@ -567,7 +568,7 @@ def _compatibility_replacements_svg(self: 'SeEpub', file_path: Path) -> None:
 
 	# If we're adding stroke to the logo, make sure it's SE files only.
 	# 3rd party files will get mangled.
-	if dom.xpath("/svg/title[contains(., 'Standard Ebooks')]"):
+	if any(dom.xpath(f"/svg/title[contains(., '{marker}')]") for marker in se.branding.SVG_TITLE_MARKERS):
 		if dom.xpath("/svg/title[contains(., 'titlepage')]"):
 			stroke_width = SVG_TITLEPAGE_OUTER_STROKE_WIDTH
 		else:
@@ -2107,7 +2108,7 @@ def build(self: 'SeEpub', run_epubcheck: bool, check_only: bool, build_kobo: boo
 
 		asin = sha1(identifier.encode("utf-8")).hexdigest()
 
-		identifier = identifier.replace("https://standardebooks.org/ebooks/", "")
+		identifier = identifier.replace(se.branding.EBOOKS_URL, "")
 		pieces = identifier.split("/")
 		safe_pieces = [se.formatting.make_url_safe(piece) for piece in pieces]
 		identifier = "_".join(safe_pieces)
@@ -2245,7 +2246,7 @@ def build(self: 'SeEpub', run_epubcheck: bool, check_only: bool, build_kobo: boo
 			for node in metadata_dom.xpath("/package/metadata"):
 				node.append(etree.fromstring(f"""<meta content="{cover_id}" name="cover"/>"""))
 
-		# Add metadata to the metadata file indicating this file is a Standard Ebooks compatibility build.
+		# Add metadata to the metadata file indicating this file is a compatibility build.
 		metadata_dom = _add_metadata(metadata_dom, self.last_commit, "epub/compatible")
 
 		# Generate our NCX file for compatibility with older ereaders.

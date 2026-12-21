@@ -19,7 +19,7 @@ def shift_endnotes(plain_output: bool) -> int: # pylint: disable=unused-argument
 	group.add_argument("-d", "--decrement", metavar="NUMBER", type=se.is_positive_integer, help="Decrement the target endnote number and all following endnotes by this amount.")
 	group.add_argument("-i", "--increment", metavar="NUMBER", type=se.is_positive_integer, help="Increment the target endnote number and all following endnotes by this amount.")
 	parser.add_argument("target_endnote_number", metavar="ENDNOTE_NUMBER", type=se.is_positive_integer, help="The endnote number to start shifting at.")
-	parser.add_argument("directory", metavar="[path]DIRECTORY[/]", help="A Standard Ebooks source directory.")
+	parser.add_argument("directory", metavar="[path]DIRECTORY[/]", help="An ebook source directory.")
 	args = parser.parse_args()
 
 	return_code = 0

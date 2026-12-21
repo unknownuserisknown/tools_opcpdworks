@@ -16,6 +16,7 @@ from rich.style import Style
 import regex
 
 import se
+import se.branding
 from se.se_epub import SeEpub
 from se.se_help_formatter import SeHelpFormatter
 from se.formatting import make_url_safe
@@ -70,7 +71,7 @@ def build(plain_output: bool) -> int:
 	parser.add_argument("-p", "--proof", dest="proof", action="store_true", help="Insert additional CSS rules that are helpful for proofreading; output filenames will end in .proof.")
 	parser.add_argument("-v", "--verbose", action="store_true", help="Increase output verbosity.")
 	parser.add_argument("-y", "--check-only", action="store_true", help="Run tests used by [flag]--check[/], but don’t output any ebook files, and exit after checking.")
-	parser.add_argument("directories", metavar="[path]DIRECTORY[/]", nargs="+", help="A Standard Ebooks source directory.")
+	parser.add_argument("directories", metavar="[path]DIRECTORY[/]", nargs="+", help="An ebook source directory.")
 	args = parser.parse_args()
 
 	called_from_parallel = se.is_called_from_parallel(False)
@@ -117,7 +118,7 @@ def build(plain_output: bool) -> int:
 			if args.no_cache:
 				ebook_cache_directory = None
 			else:
-				identifier = regex.sub(r"^https://standardebooks\.org/ebooks/", "", se_epub.identifier)
+				identifier = regex.sub(fr"^{se.branding.EBOOKS_URL_REGEX}", "", se_epub.identifier)
 				ebook_cache_directory = build_cache_directory / f"{sha256(se_epub.identifier.encode("utf-8")).hexdigest()}-{make_url_safe(identifier)}"
 
 				try:

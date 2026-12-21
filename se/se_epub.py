@@ -27,6 +27,7 @@ import tinycss2
 from tinycss2.ast import AtRule, Comment, CurlyBracketsBlock, Declaration, FunctionBlock, IdentToken, LiteralToken, Node, ParenthesesBlock, ParseError, QualifiedRule, SquareBracketsBlock, StringToken, URLToken, WhitespaceToken
 
 import se
+import se.branding
 import se.css
 import se.easy_xml
 from se.easy_xml import EasyXmlElement, EasyXmlTree
@@ -183,7 +184,7 @@ class SeEpub:
 		try:
 			self.identifier = self.metadata_dom.xpath("/package/metadata/dc:identifier/text()", str)[0]
 
-			if not self.identifier.startswith("https://standardebooks.org/ebooks/"):
+			if not self.identifier.startswith(se.branding.EBOOKS_URL):
 				self.is_se_ebook = False
 		except IndexError:
 			self.is_se_ebook = False
@@ -371,7 +372,7 @@ class SeEpub:
 		identifier = self.generate_identifier()
 
 		if self.is_se_ebook:
-			identifier = regex.sub(r"^https://standardebooks\.org/ebooks/", "", identifier)
+			identifier = regex.sub(fr"^{se.branding.EBOOKS_URL_REGEX}", "", identifier)
 
 		return identifier.replace("/", "_")
 
@@ -383,7 +384,7 @@ class SeEpub:
 		slug = self.generate_identifier()
 
 		if self.is_se_ebook:
-			slug = regex.sub(r"^https://standardebooks\.org/ebooks/", "", slug)
+			slug = regex.sub(fr"^{se.branding.EBOOKS_URL_REGEX}", "", slug)
 
 		return slug
 
@@ -392,7 +393,7 @@ class SeEpub:
 		Generate an ebook identifier based on the metadata in the metadata file.
 		"""
 
-		identifier = "https://standardebooks.org/ebooks/"
+		identifier = se.branding.EBOOKS_URL
 
 		if not self.is_se_ebook:
 			identifier = ""
@@ -494,7 +495,7 @@ class SeEpub:
 		if not self.is_se_ebook:
 			return "https://github.com/PUBLISHER/" + self.generate_repo_name()[0:100]
 
-		return "https://github.com/standardebooks/" + self.generate_repo_name()[0:100]
+		return se.branding.GITHUB_URL + self.generate_repo_name()[0:100]
 
 	def generate_title_string(self) -> str:
 		"""
